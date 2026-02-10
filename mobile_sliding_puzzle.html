@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sliding Puzzle – Jungfraujoch ❤️</title>
+<style>
+body {
+  margin:0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont;
+  background: linear-gradient(180deg,#020617,#0f172a);
+  color: white;
+  text-align: center;
+}
+
+h2 { margin-top: 20px; }
+
+#puzzle {
+  width: 90vw;
+  max-width: 320px;
+  height: 90vw;
+  max-height: 320px;
+  margin: 20px auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.tile {
+  background-image: url('image.png');
+  background-size: 100% 100%;
+  border-radius: 6px;
+}
+
+.empty {
+  background: none;
+}
+
+button {
+  padding: 12px 20px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: none;
+  background: #e11d48;
+  color: white;
+}
+
+#celebration {
+  display:none;
+  position:fixed;
+  inset:0;
+  background: rgba(0,0,0,0.85);
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  z-index:10;
+}
+
+.confetti {
+  font-size: 40px;
+  animation: float 2s infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+  100% { transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<h2>🧩 Jungfraujoch Love Puzzle</h2>
+<p>Slide tiles to complete the picture ❤️</p>
+
+<div id="puzzle"></div>
+<button onclick="shuffle()">Shuffle</button>
+
+<div id="celebration">
+  <div class="confetti">🎉❄️💖🎉</div>
+  <h2>You did it!</h2>
+  <p>Love wins at the Top of Europe 🇨🇭</p>
+  <button onclick="location.reload()">Play Again</button>
+</div>
+
+<script>
+const puzzle = document.getElementById("puzzle");
+const celebration = document.getElementById("celebration");
+const size = 3;
+let tiles = [];
+
+function init() {
+  puzzle.innerHTML = "";
+  tiles = [];
+  for (let i = 0; i < size*size; i++) {
+    const div = document.createElement("div");
+    div.className = "tile";
+    if (i === size*size-1) {
+      div.classList.add("empty");
+    } else {
+      const x = (i % size) * -100/ (size-1);
+      const y = Math.floor(i/size) * -100/ (size-1);
+      div.style.backgroundPosition = `${x}% ${y}%`;
+    }
+    div.onclick = () => move(i);
+    tiles.push(div);
+    puzzle.appendChild(div);
+  }
+}
+
+function move(i) {
+  const empty = tiles.findIndex(t => t.classList.contains("empty"));
+  const valid = [i-1,i+1,i-size,i+size];
+  if (!valid.includes(empty)) return;
+
+  [tiles[i], tiles[empty]] = [tiles[empty], tiles[i]];
+  puzzle.innerHTML = "";
+  tiles.forEach(t => puzzle.appendChild(t));
+
+  checkWin();
+}
+
+function shuffle() {
+  tiles.sort(() => Math.random()-0.5);
+  puzzle.innerHTML = "";
+  tiles.forEach(t => puzzle.appendChild(t));
+}
+
+function checkWin() {
+  for (let i = 0; i < tiles.length-1; i++) {
+    if (tiles[i].classList.contains("empty")) return;
+  }
+  celebration.style.display = "flex";
+}
+
+init();
+</script>
+
+</body>
+</html>
